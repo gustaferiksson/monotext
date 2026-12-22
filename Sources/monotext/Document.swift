@@ -146,6 +146,7 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate, NSMe
         window.setContentSize(contentSize)
         window.center()
         window.delegate = self
+        window.collectionBehavior = [.managed, .participatesInCycle, .fullScreenPrimary]
 
         summaryLabel.stringValue = textView.selectionSummary
         textView.selectionSummaryChanged = { [weak self] summary in
@@ -172,16 +173,33 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate, NSMe
         summaryLabel.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
         summaryLabel.textColor = .secondaryLabelColor
         summaryLabel.alignment = .right
-        summaryLabel.frame = NSRect(x: margin, y: 3, width: width - 2 * margin, height: 15)
+        summaryLabel.frame = NSRect(x: 36, y: 3, width: width - 36 - margin, height: 15)
         summaryLabel.autoresizingMask = [.width, .minYMargin]
 
+        let floatButton = NSButton(frame: NSRect(x: 8, y: 1, width: 20, height: 19))
+        floatButton.setButtonType(.toggle)
+        floatButton.isBordered = false
+        floatButton.imagePosition = .imageOnly
+        floatButton.image = NSImage(systemSymbolName: "pin", accessibilityDescription: "Float on Top")
+        floatButton.alternateImage = NSImage(systemSymbolName: "pin.fill", accessibilityDescription: "Float on Top")
+        floatButton.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: NSFont.smallSystemFontSize, weight: .regular)
+        floatButton.contentTintColor = .secondaryLabelColor
+        floatButton.toolTip = "Float on Top"
+        floatButton.target = self
+        floatButton.action = #selector(toggleFloating(_:))
+
         bar.addSubview(separator)
+        bar.addSubview(floatButton)
         bar.addSubview(summaryLabel)
         return bar
     }
 
     func windowWillReturnUndoManager(_ window: NSWindow) -> UndoManager? {
         (document as? NSDocument)?.undoManager
+    }
+
+    @objc private func toggleFloating(_ sender: NSButton) {
+        window?.level = sender.state == .on ? .floating : .normal
     }
 
     @IBAction func toggleWrap(_ sender: Any?) {
