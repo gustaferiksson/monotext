@@ -127,6 +127,7 @@ let statusBarHeight: CGFloat = 22
 final class DocumentWindowController: NSWindowController, NSWindowDelegate, NSMenuItemValidation {
     let textView: EditorTextView
     private let summaryLabel = NSTextField(labelWithString: "")
+    private let floatButton = NSButton()
 
     init(scrollView: NSScrollView, contentSize: NSSize) {
         textView = scrollView.documentView as! EditorTextView
@@ -176,7 +177,7 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate, NSMe
         summaryLabel.frame = NSRect(x: 36, y: 3, width: width - 36 - margin, height: 15)
         summaryLabel.autoresizingMask = [.width, .minYMargin]
 
-        let floatButton = NSButton(frame: NSRect(x: 8, y: 1, width: 20, height: 19))
+        floatButton.frame = NSRect(x: 8, y: 1, width: 20, height: 19)
         floatButton.setButtonType(.toggle)
         floatButton.isBordered = false
         floatButton.imagePosition = .imageOnly
@@ -198,8 +199,10 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate, NSMe
         (document as? NSDocument)?.undoManager
     }
 
-    @objc private func toggleFloating(_ sender: NSButton) {
-        window?.level = sender.state == .on ? .floating : .normal
+    @IBAction func toggleFloating(_ sender: Any?) {
+        guard let window else { return }
+        window.level = window.level == .floating ? .normal : .floating
+        floatButton.state = window.level == .floating ? .on : .off
     }
 
     @IBAction func toggleWrap(_ sender: Any?) {
@@ -207,8 +210,12 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate, NSMe
     }
 
     func validateMenuItem(_ item: NSMenuItem) -> Bool {
-        guard item.action == #selector(toggleWrap(_:)) else { return true }
-        item.title = textView.wrapsToWindow ? "Wrap to Page" : "Wrap to Window"
+        if item.action == #selector(toggleWrap(_:)) {
+            item.title = textView.wrapsToWindow ? "Wrap to Page" : "Wrap to Window"
+        }
+        if item.action == #selector(toggleFloating(_:)) {
+            item.title = window?.level == .floating ? "Stop Floating on Top" : "Float on Top"
+        }
         return true
     }
 }

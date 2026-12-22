@@ -223,6 +223,7 @@ private func buildMainMenu() -> NSMenu {
     window.submenu = windowMenu
     windowMenu.addItem(item("Minimize", #selector(NSWindow.performMiniaturize(_:)), "m"))
     windowMenu.addItem(item("Zoom", #selector(NSWindow.performZoom(_:))))
+    windowMenu.addItem(item("Float on Top", #selector(DocumentWindowController.toggleFloating(_:))))
     windowMenu.addItem(.separator())
     windowMenu.addItem(item("Bring All to Front", #selector(NSApplication.arrangeInFront(_:))))
     main.addItem(window)
